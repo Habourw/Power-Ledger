@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" data-storage="shared" data-api="https://household-power-log.tuftedanvil1024.chatgpt.site/api/ledger">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://household-power-log.tuftedanvil1024.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>合租电费簿</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="styles.css">
+<script src="ledger.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main id="gate">
+<form id="enter">
+<img src="mark.svg" width="54" alt="">
+<h1>合租电费簿</h1>
+<p id="intro">输入姓名拼音首字母，打开账本。</p>
+<label for="initials">姓名首字母</label>
+<input id="initials" autofocus placeholder="不区分大小写" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="12" required>
+<div id="pinField" hidden>
+<label for="pin">共用口令</label>
+<input id="pin" type="password" placeholder="门牌号" inputmode="numeric" autocomplete="off" maxlength="32">
+</div>
+<p id="gateError" role="alert" hidden></p>
+<a id="alternate" hidden>连接不上？打开备用入口</a>
+<button class="primary">进入账本</button>
+<small id="gateMode"></small>
+</form>
+</main>
+<main id="dashboard" hidden>
+<header><div class="wrap row">
+<h1><img src="mark.svg" width="32" alt="">合租电费簿</h1>
+<nav><button id="backup" class="link">备份</button><button id="restore" class="link">恢复</button><input type="file" id="upload" accept=".json" hidden><button id="exit" title="返回首字母输入页"></button></nav>
+</div></header>
+<div class="wrap">
+<p role="alert" id="security" hidden></p>
+<p role="alert" id="notice" hidden></p>
+<section class="summary">
+<div class="row"><div class="row periods"><h2 id="periodTitle">本期电费</h2><select id="period" aria-label="切换本期、历史归档或全部记录"></select></div><button id="addCharge" class="outline">＋ 充值</button></div>
+<div class="numbers"><strong id="total"></strong><span id="periodInfo"></span></div>
+<div id="segments" aria-hidden="true"></div>
+<div id="breakdown"></div>
+<p id="caution" class="sub" hidden></p>
+</section>
+<div class="columns">
+<section class="calendar">
+<div class="row"><h2><input id="month" type="month" aria-label="选择月份" min="2000-01"></h2>
+<div class="switchMonth"><button id="prev" aria-label="上月">‹</button><button id="today">今天</button><button id="next" aria-label="下月">›</button></div></div>
+<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+<div id="days"></div>
+<p class="sub">选择查余额的日期，填写前一天的在家状态。圆点和电费标在实际用电日，＋ 表示该用电日有充值。</p>
+</section>
+<aside>
+<form id="dayForm">
+<div class="row"><h2 id="selected"></h2><small>07:30 读数</small></div>
+<label for="balance">电费余额（元）</label>
+<input id="balance" type="text" inputmode="decimal" autocomplete="off" placeholder="可以只记在家状态">
+<h3 id="presence"></h3>
+<div id="who"></div>
+<div class="sub" id="equation"></div>
+<button class="primary">保存记录</button>
+</form>
+<section class="payments">
+<div class="row"><h2>充值记录</h2><small>按到账时间</small></div>
+<div id="payments"></div>
+</section>
+</aside>
+</div>
+<section id="rules">
+<h2>记账规则</h2>
+<ol>
+<li>所有金额都以人民币元计。余额统一记为所选日期早上 7:30 的余额，补录时也请选择实际查询日。日期和到账时间均按北京时间。</li>
+<li>当日电费 = 当天余额 + 期间充值 − 次日余额。每天从 7:30 算到次日 7:30 之前。恰好 7:30 的充值计入新一天，余额应填充值前的金额。多次充值会相加。</li>
+<li>例如周一余额 40 元，当晚充值 50 元，周二余额 84 元，周一电费为 6 元。缺少相邻读数或结果为负时暂不计入，实际为 0 元的天数仍会统计。</li>
+<li>在家状态始终填所选日期的前一天。例如选周二，填周二早上的余额和周一谁在家。周一的电费、在家圆点都记在周一。要改周一的状态，请选周二。</li>
+<li>HHW 默认不在家，ZX 默认在家。两人都能改双方状态。四类金额合计为整户电费，不计算个人应付金额。</li>
+<li>充值时可勾选归档。该用电日仍归旧一期，填好次日 7:30 余额后结转，新一期从这笔余额开始，费用从 0 元累计。同一用电日只结转一次。</li>
+<li>归档按日期分段，不删除历史。补录、改正或删除充值会重新计算各期。归档若有缺失，仍需补录。备份包含住户在家日期，请妥善保存。</li>
+<li>云端账本在 60 秒内改动已有记录达 8 次，或写入达 25 次，会回滚到这批操作前并暂停写入 5 分钟。两人合计，期间的正常改动也可能被撤回。批量补录时请分批保存。</li>
+</ol>
+<p id="storage" class="sub"></p>
+</section>
+</div>
+</main>
+<dialog id="chargeDialog">
+<form id="chargeForm">
+<div class="row"><h2 id="chargeTitle">记录充值</h2><button type="button" id="cancel" aria-label="关闭">×</button></div>
+<label for="at">到账时间（北京时间）</label><input type="datetime-local" id="at" required min="2000-01-01T07:30">
+<label for="money">充值金额（元）</label><input id="money" inputmode="decimal" placeholder="0.00" required>
+<label class="check"><input type="checkbox" id="archive">本次充值后归档</label>
+<p class="sub" id="boundary"></p>
+<p role="alert" id="chargeError" hidden></p>
+<div class="row"><button id="delete" class="danger" type="button">删除充值</button><button class="primary">保存充值</button></div>
+</form>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>
